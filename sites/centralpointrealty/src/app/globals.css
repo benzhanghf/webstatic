@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* Client design tokens — Tailwind v4 generates utilities from these (bg-brand, text-accent, ...).
+   Swap these values to re-skin the whole site. */
+@theme {
+  --color-brand: #0f2a43;
+  --color-brand-light: #1d4a70;
+  --color-accent: #d9a441;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

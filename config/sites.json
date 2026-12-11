@@ -1,0 +1,11 @@
+{
+  "sites": [
+    {
+      "name": "centralpointrealty",
+      "domain": "centralpointrealty.com.au",
+      "hostedZoneId": "Z02907451959TLQ9O0Z3P",
+      "includeWww": true,
+      "priceClass": "PRICE_CLASS_ALL"
+    }
+  ]
+}

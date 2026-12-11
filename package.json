@@ -1,0 +1,30 @@
+{
+  "name": "webstatic",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "sites/*",
+    "infrastructure"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "build": "tsx scripts/build-site.ts",
+    "preview": "tsx scripts/deploy-preview.ts",
+    "promote": "tsx scripts/promote.ts",
+    "auth:set": "tsx scripts/set-basic-auth.ts",
+    "site:deploy": "tsx scripts/deploy-site-infra.ts",
+    "sites:changed": "tsx scripts/changed-sites.ts",
+    "infra:bootstrap": "npm run bootstrap -w infrastructure",
+    "infra:synth": "npm run synth -w infrastructure",
+    "infra:diff": "npm run diff -w infrastructure",
+    "infra:deploy": "npm run deploy -w infrastructure"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

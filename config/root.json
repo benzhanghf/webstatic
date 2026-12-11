@@ -1,0 +1,8 @@
+{
+  "appName": "webstatic",
+  "account": "795171260307",
+  "region": "us-east-1",
+  "bucketName": "webstatic-sites-795171260307",
+  "githubRepo": "REPLACE-OWNER/webstatic",
+  "createOidcProvider": true
+}

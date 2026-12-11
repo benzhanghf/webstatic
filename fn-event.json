@@ -1,0 +1,6 @@
+{
+  "version": "2.0",
+  "context": { "eventType": "viewer-request" },
+  "viewer": { "ip": "1.2.3.4", "method": "GET", "uri": "/", "headers": { "host": { "value": "centralpointrealty.com.au" } }, "requestId": "test" },
+  "request": { "method": "GET", "uri": "/", "headers": { "host": { "value": "centralpointrealty.com.au" } }, "querystring": {} }
+}
