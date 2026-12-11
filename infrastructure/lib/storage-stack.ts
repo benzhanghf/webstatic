@@ -1,11 +1,11 @@
-import { CfnOutput, RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
-import * as iam from 'aws-cdk-lib/aws-iam';
-import * as s3 from 'aws-cdk-lib/aws-s3';
-import { Construct } from 'constructs';
+import { CfnOutput, RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib'
+import * as iam from 'aws-cdk-lib/aws-iam'
+import * as s3 from 'aws-cdk-lib/aws-s3'
+import { Construct } from 'constructs'
 
 export interface StorageStackProps extends StackProps {
-  appName: string;
-  bucketName: string;
+  appName: string
+  bucketName: string
 }
 
 /**
@@ -18,10 +18,10 @@ export interface StorageStackProps extends StackProps {
  * statement (any distribution in THIS account) keeps site stacks fully independent.
  */
 export class StorageStack extends Stack {
-  public readonly bucket: s3.IBucket;
+  public readonly bucket: s3.IBucket
 
   constructor(scope: Construct, id: string, props: StorageStackProps) {
-    super(scope, id, props);
+    super(scope, id, props)
 
     this.bucket = new s3.Bucket(this, 'SitesBucket', {
       bucketName: props.bucketName,
@@ -31,7 +31,7 @@ export class StorageStack extends Stack {
       versioned: false, // content is rebuildable from git; versioning would double storage cost
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
-    });
+    })
 
     this.bucket.addToResourcePolicy(
       new iam.PolicyStatement({
@@ -44,8 +44,8 @@ export class StorageStack extends Stack {
           },
         },
       }),
-    );
+    )
 
-    new CfnOutput(this, 'BucketName', { value: this.bucket.bucketName });
+    new CfnOutput(this, 'BucketName', { value: this.bucket.bucketName })
   }
 }

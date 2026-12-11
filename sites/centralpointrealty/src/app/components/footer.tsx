@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from 'next/link'
 
 export function Footer() {
   return (
@@ -16,9 +16,21 @@ export function Footer() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Explore</p>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/" className="text-slate-600 hover:text-brand">Home</Link></li>
-            <li><Link href="/about/" className="text-slate-600 hover:text-brand">About</Link></li>
-            <li><Link href="/contact/" className="text-slate-600 hover:text-brand">Contact</Link></li>
+            <li>
+              <Link href="/" className="text-slate-600 hover:text-brand">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link href="/about" className="text-slate-600 hover:text-brand">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="text-slate-600 hover:text-brand">
+                Contact
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -34,5 +46,5 @@ export function Footer() {
         © {new Date().getFullYear()} Central Point Realty. All rights reserved.
       </div>
     </footer>
-  );
+  )
 }

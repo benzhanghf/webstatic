@@ -1,9 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Contact',
   description: 'Get in touch with Central Point Realty.',
-};
+}
 
 export default function ContactPage() {
   return (
@@ -93,5 +93,5 @@ export default function ContactPage() {
         </form>
       </div>
     </div>
-  );
+  )
 }

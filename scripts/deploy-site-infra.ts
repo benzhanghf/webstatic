@@ -1,18 +1,22 @@
-import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { fail, loadRoot, requireSite, repoDir } from './common';
+import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { fail, loadRoot, requireSite, repoDir } from './common'
 
-const site = requireSite();
-const root = loadRoot();
+const site = requireSite()
+const root = loadRoot()
 
-const cdkJs = repoDir('node_modules', 'aws-cdk', 'bin', 'cdk');
+const cdkJs = repoDir('node_modules', 'aws-cdk', 'bin', 'cdk')
 if (!existsSync(cdkJs)) {
-  fail('AWS CDK Toolkit is not installed. Run `npm install` at the repository root first.');
+  fail('AWS CDK Toolkit is not installed. Run `npm install` at the repository root first.')
 }
 
-const stackName = `${root.appName}-${site.name}`;
-console.log(`Deploying stacks "${root.appName}-storage", "${root.appName}-functions", "${stackName}" ...`);
-console.log('Note: the FIRST deploy waits for ACM certificate issuance — 5 to 30 minutes is normal.\n');
+const stackName = `${root.appName}-${site.name}`
+console.log(
+  `Deploying stacks "${root.appName}-storage" (${root.region}) and "${stackName}" (us-east-1) ...`,
+)
+console.log(
+  'Note: the FIRST deploy of a site waits for ACM certificate issuance — 5 to 30 minutes is normal.\n',
+)
 
 const res = spawnSync(
   process.execPath,
@@ -20,7 +24,6 @@ const res = spawnSync(
     cdkJs,
     'deploy',
     `${root.appName}-storage`,
-    `${root.appName}-functions`,
     stackName,
     '--require-approval',
     'never',
@@ -28,9 +31,9 @@ const res = spawnSync(
     'cdk-outputs.json',
   ],
   { cwd: repoDir('infrastructure'), stdio: 'inherit' },
-);
+)
 if (res.error || res.status !== 0) {
-  fail(`cdk deploy ${stackName} failed (exit code ${res.status}).`);
+  fail(`cdk deploy ${stackName} failed (exit code ${res.status}).`)
 }
 
-console.log(`\nStack deployed. Outputs written to infrastructure/cdk-outputs.json`);
+console.log(`\nStack deployed. Outputs written to infrastructure/cdk-outputs.json`)

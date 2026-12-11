@@ -1,9 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'About',
   description: 'Who we are and how Central Point Realty works with you.',
-};
+}
 
 const VALUES = [
   {
@@ -18,17 +18,17 @@ const VALUES = [
     title: 'Clear communication',
     description: 'You will always know where things stand. No chasing, no surprises.',
   },
-];
+]
 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-16">
       <h1 className="text-3xl font-bold text-brand sm:text-4xl">About Central Point Realty</h1>
       <p className="mt-6 max-w-2xl leading-relaxed text-slate-600">
-        Central Point Realty is an independent agency built on one idea: property decisions are
-        life decisions, and they deserve straight answers. Whether you are buying your first
-        home, selling an investment or looking for a property manager who actually reports back,
-        we are here to make the process simple.
+        Central Point Realty is an independent agency built on one idea: property decisions are life
+        decisions, and they deserve straight answers. Whether you are buying your first home,
+        selling an investment or looking for a property manager who actually reports back, we are
+        here to make the process simple.
       </p>
 
       <div className="mt-12 grid gap-6 sm:grid-cols-3">
@@ -58,5 +58,5 @@ export default function AboutPage() {
         </dl>
       </div>
     </div>
-  );
+  )
 }

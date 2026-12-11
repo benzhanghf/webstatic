@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from 'next/link'
 
 const SERVICES = [
   {
@@ -16,13 +16,13 @@ const SERVICES = [
     description:
       'Reliable tenancy management, routine inspections and honest reporting — your investment, looked after.',
   },
-];
+]
 
 const LISTINGS = [
   { address: '12 Example Street', suburb: 'Springfield QLD', price: 'Offers over $650,000' },
   { address: '8 Sample Avenue', suburb: 'Midtown QLD', price: 'Contact agent' },
   { address: '45 Pilot Lane', suburb: 'Riverside QLD', price: 'For lease $520/wk' },
-];
+]
 
 export default function HomePage() {
   return (
@@ -36,18 +36,18 @@ export default function HomePage() {
             The central point for all your property needs
           </h1>
           <p className="mt-6 max-w-xl text-lg text-slate-200">
-            Buying, selling or renting — our local team guides you through every step with
-            honest advice and real market insight.
+            Buying, selling or renting — our local team guides you through every step with honest
+            advice and real market insight.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/contact/"
+              href="/contact"
               className="rounded-lg bg-accent px-6 py-3 text-center font-semibold text-brand hover:brightness-110"
             >
               Book an appraisal
             </Link>
             <Link
-              href="/about/"
+              href="/about"
               className="rounded-lg border border-white/30 px-6 py-3 text-center font-semibold hover:bg-white/10"
             >
               About us
@@ -75,13 +75,19 @@ export default function HomePage() {
         <div className="mx-auto max-w-5xl px-4 py-16">
           <h2 className="text-2xl font-bold text-brand sm:text-3xl">Current listings</h2>
           <p className="mt-2 text-slate-600">
-            {/* TODO: replace with the client's real listings (or a feed) before launch. */}
-            A snapshot of what is on offer right now.
+            {/* TODO: replace with the client's real listings (or a feed) before launch. */}A
+            snapshot of what is on offer right now.
           </p>
           <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {LISTINGS.map((listing) => (
-              <div key={listing.address} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <div className="h-36 bg-gradient-to-br from-brand-light to-brand" aria-hidden="true" />
+              <div
+                key={listing.address}
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+              >
+                <div
+                  className="h-36 bg-gradient-to-br from-brand-light to-brand"
+                  aria-hidden="true"
+                />
                 <div className="p-5">
                   <h3 className="font-semibold text-slate-900">{listing.address}</h3>
                   <p className="text-sm text-slate-500">{listing.suburb}</p>
@@ -94,18 +100,20 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold text-brand sm:text-3xl">Thinking about your next move?</h2>
+        <h2 className="text-2xl font-bold text-brand sm:text-3xl">
+          Thinking about your next move?
+        </h2>
         <p className="mx-auto mt-3 max-w-xl text-slate-600">
           Talk to a team that knows the local market. We will give you a straight answer — no
           pressure, no jargon.
         </p>
         <Link
-          href="/contact/"
+          href="/contact"
           className="mt-6 inline-block rounded-lg bg-brand px-8 py-3 font-semibold text-white hover:bg-brand-light"
         >
           Get in touch
         </Link>
       </section>
     </>
-  );
+  )
 }

@@ -1,7 +1,7 @@
-import type { Metadata } from 'next';
-import { Header } from './components/header';
-import { Footer } from './components/footer';
-import './globals.css';
+import type { Metadata } from 'next'
+import { Header } from './components/header'
+import { Footer } from './components/footer'
+import './globals.css'
 
 export const metadata: Metadata = {
   title: {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   },
   description:
     'Central Point Realty — buying, selling and property management with honest local advice.',
-};
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,5 +21,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
       </body>
     </html>
-  );
+  )
 }
