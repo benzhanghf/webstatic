@@ -18,21 +18,8 @@ export default function ContactPage() {
         <div>
           <dl className="space-y-4 text-sm">
             <div>
-              <dt className="font-semibold text-brand">Phone</dt>
-              {/* TODO: replace placeholders with the client's real details. */}
-              <dd className="mt-1 text-slate-600">(07) 0000 0000</dd>
-            </div>
-            <div>
               <dt className="font-semibold text-brand">Email</dt>
               <dd className="mt-1 text-slate-600">hello@centralpointrealty.com.au</dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-brand">Office</dt>
-              <dd className="mt-1 text-slate-600">
-                Shop 1, 00 Example Street
-                <br />
-                Springfield QLD 4000
-              </dd>
             </div>
             <div>
               <dt className="font-semibold text-brand">Opening hours</dt>

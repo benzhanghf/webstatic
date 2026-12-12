@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { LeaseCardSlider } from './components/lease-card-slider'
+import { RESIDENTIAL_LEASES } from './lease/listings'
 
 const SERVICES = [
   {
@@ -16,12 +18,6 @@ const SERVICES = [
     description:
       'Reliable tenancy management, routine inspections and honest reporting — your investment, looked after.',
   },
-]
-
-const LISTINGS = [
-  { address: '12 Example Street', suburb: 'Springfield QLD', price: 'Offers over $650,000' },
-  { address: '8 Sample Avenue', suburb: 'Midtown QLD', price: 'Contact agent' },
-  { address: '45 Pilot Lane', suburb: 'Riverside QLD', price: 'For lease $520/wk' },
 ]
 
 export default function HomePage() {
@@ -71,33 +67,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-slate-50">
-        <div className="mx-auto max-w-5xl px-4 py-16">
-          <h2 className="text-2xl font-bold text-brand sm:text-3xl">Current listings</h2>
-          <p className="mt-2 text-slate-600">
-            {/* TODO: replace with the client's real listings (or a feed) before launch. */}A
-            snapshot of what is on offer right now.
-          </p>
-          <div className="mt-8 grid gap-6 sm:grid-cols-3">
-            {LISTINGS.map((listing) => (
-              <div
-                key={listing.address}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white"
-              >
-                <div
-                  className="h-36 bg-gradient-to-br from-brand-light to-brand"
-                  aria-hidden="true"
-                />
-                <div className="p-5">
-                  <h3 className="font-semibold text-slate-900">{listing.address}</h3>
-                  <p className="text-sm text-slate-500">{listing.suburb}</p>
-                  <p className="mt-2 text-sm font-semibold text-accent">{listing.price}</p>
-                </div>
-              </div>
-            ))}
+      {/* Featured lease listings — hidden entirely until the first listing is added. */}
+      {RESIDENTIAL_LEASES.length > 0 && (
+        <section className="mx-auto max-w-5xl px-4 py-16">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-brand sm:text-3xl">Latest homes for lease</h2>
+              <p className="mt-2 text-slate-600">
+                Swipe through our newest residential listings, or view the full list.
+              </p>
+            </div>
+            <Link
+              href="/lease/residential-for-lease"
+              className="hidden shrink-0 rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-slate-50 sm:block"
+            >
+              View all
+            </Link>
           </div>
-        </div>
-      </section>
+          <div className="mt-8">
+            <LeaseCardSlider leases={RESIDENTIAL_LEASES.slice(0, 5)} />
+          </div>
+          <Link
+            href="/lease/residential-for-lease"
+            className="mt-4 inline-block text-sm font-semibold text-brand hover:underline sm:hidden"
+          >
+            View all homes →
+          </Link>
+        </section>
+      )}
 
       <section className="mx-auto max-w-5xl px-4 py-16 text-center">
         <h2 className="text-2xl font-bold text-brand sm:text-3xl">

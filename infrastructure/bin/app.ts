@@ -1,4 +1,4 @@
-import { App } from 'aws-cdk-lib'
+import { Annotations, App } from 'aws-cdk-lib'
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm'
 import { fail, loadRoot, loadSites } from '../../scripts/common'
 import { CiStack } from '../lib/ci-stack'
@@ -69,5 +69,15 @@ for (const site of sites) {
     authHash,
   })
 }
+
+// Site stacks import the shared bucket by name, so CDK cannot attach the per-distribution
+// OAC policy statement from there and warns on every synth. The real grant is the
+// account-wide wildcard in StorageStack (lib/storage-stack.ts), so the warning is noise.
+// acknowledgeWarning() only strips warnings already attached to the tree, so this must
+// stay below the stack constructors and above synth.
+Annotations.of(app).acknowledgeWarning(
+  '@aws-cdk/aws-cloudfront-origins:updateImportedBucketPolicyOac',
+  'Bucket policy is granted account-wide by StorageStack',
+)
 
 app.synth()

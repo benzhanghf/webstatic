@@ -22,6 +22,16 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/sell/sales-appraisal" className="text-slate-600 hover:text-brand">
+                Sales appraisal
+              </Link>
+            </li>
+            <li>
+              <Link href="/lease/residential-for-lease" className="text-slate-600 hover:text-brand">
+                Residential for lease
+              </Link>
+            </li>
+            <li>
               <Link href="/about" className="text-slate-600 hover:text-brand">
                 About
               </Link>
@@ -36,9 +46,7 @@ export function Footer() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Contact</p>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>(07) 0000 0000</li>
             <li>hello@centralpointrealty.com.au</li>
-            <li>Shop 1, 00 Example Street, Springfield QLD</li>
           </ul>
         </div>
       </div>

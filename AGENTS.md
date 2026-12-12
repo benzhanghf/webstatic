@@ -20,6 +20,10 @@ below, so don't hand-format.
 
 ## Repo conventions
 
+- **Read and search files with the built-in tools** (Read, Grep, Glob), not shell
+  one-liners (`cat`, `grep`, `find`) — output is structured and links are clickable.
+  Fall back to Bash only when no dedicated tool can do the job (running scripts, tests,
+  git, npm, AWS).
 - **Node scripts, never bash**, for anything that must run on both a Windows dev machine
   and CI: Windows paths, MSYS path conversion and `.cmd` shims make shell scripts
   non-portable. All repo tooling lives in `scripts/*.ts` and runs via `tsx`.
