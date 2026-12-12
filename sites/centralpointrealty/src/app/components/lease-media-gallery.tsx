@@ -2,6 +2,10 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
+import { Swiper, SwiperSlide } from 'swiper/react'
+import type { Swiper as SwiperType } from 'swiper'
+
+import 'swiper/css'
 
 interface LeaseMediaGalleryProps {
   /** Full photo srcs, in display order. */
@@ -12,56 +16,35 @@ interface LeaseMediaGalleryProps {
   alt: string
 }
 
-type LightboxState = { mode: 'photos' | 'floorplan'; index: number }
+type LightboxState = { mode: 'photos' | 'floorplan'; start: number }
 
 /**
- * Portal-style media block: main image with arrows and thumbnails, pill buttons that open
- * a full-screen lightbox over either the photo set or the floor plan. No lightbox library.
+ * Portal-style media block built on Swiper: the main viewer and the full-screen lightbox
+ * are both Swiper carousels (native touch dragging with drag-follow, mouse drag on
+ * desktop), with pill buttons that open the lightbox over the photos or the floor plan.
  */
 export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryProps) {
   const [index, setIndex] = useState(0)
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
+  const [lbIndex, setLbIndex] = useState(0)
+  const mainSwiper = useRef<SwiperType | null>(null)
+  const lightboxSwiper = useRef<SwiperType | null>(null)
 
   const items =
     lightbox === null ? [] : lightbox.mode === 'photos' ? photos : floorPlan ? [floorPlan] : []
-  const current = lightbox !== null ? items[lightbox.index] : undefined
+  const current = lightbox !== null ? items[lbIndex] : undefined
+  // Callbacks below can't read the narrowed `lightbox`, so capture what they need.
+  const lightboxStart = lightbox?.start ?? 0
 
   const safeIndex = photos.length > 0 ? Math.min(index, photos.length - 1) : 0
   const main = photos[safeIndex]
-
-  const stepMain = (delta: number): void =>
-    setIndex((i) => (i + delta + photos.length) % photos.length)
-
-  const stepLightbox = (delta: number): void =>
-    setLightbox((lb) => {
-      if (!lb) return lb
-      const count = lb.mode === 'photos' ? photos.length : floorPlan ? 1 : 0
-      if (count === 0) return lb
-      return { ...lb, index: (lb.index + delta + count) % count }
-    })
-
-  // Touch swipe for the gallery and lightbox: a horizontal drag over the image steps
-  // prev/next. The 48px threshold keeps plain taps from triggering it, and the containers
-  // use touch-pan-y so vertical page scrolling still works.
-  const swipeStartX = useRef<number | null>(null)
-
-  const onSwipeStart = (clientX: number | undefined): void => {
-    swipeStartX.current = clientX ?? null
-  }
-
-  const onSwipeEnd = (clientX: number | undefined, step: (delta: number) => void): void => {
-    if (swipeStartX.current === null || clientX === undefined) return
-    const delta = clientX - swipeStartX.current
-    swipeStartX.current = null
-    if (Math.abs(delta) >= 48) step(delta < 0 ? 1 : -1)
-  }
 
   useEffect(() => {
     if (lightbox === null) return
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') setLightbox(null)
-      if (event.key === 'ArrowLeft') stepLightbox(-1)
-      if (event.key === 'ArrowRight') stepLightbox(1)
+      if (event.key === 'ArrowLeft') lightboxSwiper.current?.slidePrev()
+      if (event.key === 'ArrowRight') lightboxSwiper.current?.slideNext()
     }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -69,29 +52,40 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-bind per open/index so the handler sees fresh state
-  }, [lightbox, photos.length, floorPlan])
+  }, [lightbox])
 
   const pillClass =
     'flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand hover:text-brand'
 
+  const arrowClass =
+    'absolute top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-700 shadow hover:bg-white'
+
   return (
     <div>
       {/* Main viewer */}
-      <div
-        className="relative touch-pan-y overflow-hidden rounded-xl bg-slate-100"
-        onTouchStart={(event) => onSwipeStart(event.touches[0]?.clientX)}
-        onTouchEnd={(event) => onSwipeEnd(event.changedTouches[0]?.clientX, stepMain)}
-      >
+      <div className="relative overflow-hidden rounded-xl bg-slate-100">
         {main ? (
-          <Image
-            src={main}
-            alt={`${alt} — photo ${safeIndex + 1} of ${photos.length}`}
-            width={1600}
-            height={1000}
-            priority
-            className="h-auto w-full max-h-[420px] object-cover"
-          />
+          <Swiper
+            onSwiper={(swiper) => {
+              mainSwiper.current = swiper
+            }}
+            onSlideChange={(swiper) => setIndex(swiper.activeIndex)}
+            slidesPerView={1}
+            spaceBetween={0}
+          >
+            {photos.map((src, i) => (
+              <SwiperSlide key={src}>
+                <Image
+                  src={src}
+                  alt={`${alt} — photo ${i + 1} of ${photos.length}`}
+                  width={1600}
+                  height={1000}
+                  priority={i === 0}
+                  className="h-auto w-full max-h-[420px] object-cover"
+                />
+              </SwiperSlide>
+            ))}
+          </Swiper>
         ) : (
           <div
             className="aspect-[16/10] w-full bg-gradient-to-br from-brand-light to-brand"
@@ -102,9 +96,9 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
           <>
             <button
               type="button"
-              onClick={() => stepMain(-1)}
+              onClick={() => mainSwiper.current?.slidePrev()}
               aria-label="Previous photo"
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-700 shadow hover:bg-white"
+              className={`${arrowClass} left-3`}
             >
               <svg
                 width="20"
@@ -122,9 +116,9 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
             </button>
             <button
               type="button"
-              onClick={() => stepMain(1)}
+              onClick={() => mainSwiper.current?.slideNext()}
               aria-label="Next photo"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-700 shadow hover:bg-white"
+              className={`${arrowClass} right-3`}
             >
               <svg
                 width="20"
@@ -140,7 +134,7 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
-            <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+            <span className="absolute bottom-3 right-3 z-10 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
               {safeIndex + 1} / {photos.length}
             </span>
           </>
@@ -154,7 +148,10 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
             <button
               key={src}
               type="button"
-              onClick={() => setIndex(i)}
+              onClick={() => {
+                mainSwiper.current?.slideTo(i)
+                setIndex(i)
+              }}
               aria-label={`Show photo ${i + 1}`}
               aria-current={i === safeIndex}
               className={`shrink-0 overflow-hidden rounded-lg border-2 ${
@@ -174,7 +171,10 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
         {photos.length > 0 && (
           <button
             type="button"
-            onClick={() => setLightbox({ mode: 'photos', index: safeIndex })}
+            onClick={() => {
+              setLightbox({ mode: 'photos', start: safeIndex })
+              setLbIndex(safeIndex)
+            }}
             className={pillClass}
           >
             <svg
@@ -198,7 +198,10 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
         {floorPlan && (
           <button
             type="button"
-            onClick={() => setLightbox({ mode: 'floorplan', index: 0 })}
+            onClick={() => {
+              setLightbox({ mode: 'floorplan', start: 0 })
+              setLbIndex(0)
+            }}
             className={pillClass}
           >
             <svg
@@ -231,7 +234,7 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
         >
           <div className="flex items-center justify-between px-4 py-3 text-white sm:px-6">
             <p className="text-sm font-medium">
-              {lightbox.index + 1} / {items.length}
+              {lbIndex + 1} / {items.length}
               {lightbox.mode === 'floorplan' ? ' · Floor plan' : ''}
             </p>
             <button
@@ -255,25 +258,34 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
               </svg>
             </button>
           </div>
-          <div
-            className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center px-14 pb-6 sm:px-20"
-            onClick={(event) => {
-              if (event.target === event.currentTarget) setLightbox(null)
-            }}
-            onTouchStart={(event) => onSwipeStart(event.touches[0]?.clientX)}
-            onTouchEnd={(event) => onSwipeEnd(event.changedTouches[0]?.clientX, stepLightbox)}
-          >
-            {/* Plain img: the lightbox needs natural sizing across mixed photo orientations. */}
-            <img
-              src={current}
-              alt={`${alt} — ${lightbox.mode === 'photos' ? `photo ${lightbox.index + 1}` : 'floor plan'}`}
-              className="max-h-full max-w-full object-contain"
-            />
+          <div className="relative min-h-0 flex-1 px-14 pb-6 sm:px-20">
+            <Swiper
+              onSwiper={(swiper) => {
+                lightboxSwiper.current = swiper
+                setLbIndex(lightboxStart)
+              }}
+              onSlideChange={(swiper) => setLbIndex(swiper.activeIndex)}
+              initialSlide={lightbox.start}
+              slidesPerView={1}
+              spaceBetween={0}
+              className="h-full"
+            >
+              {items.map((src, i) => (
+                <SwiperSlide key={src} className="flex items-center justify-center">
+                  {/* Plain img: the lightbox needs natural sizing across mixed photo orientations. */}
+                  <img
+                    src={src}
+                    alt={`${alt} — ${lightbox.mode === 'photos' ? `photo ${i + 1}` : 'floor plan'}`}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </SwiperSlide>
+              ))}
+            </Swiper>
             {items.length > 1 && (
               <>
                 <button
                   type="button"
-                  onClick={() => stepLightbox(-1)}
+                  onClick={() => lightboxSwiper.current?.slidePrev()}
                   aria-label="Previous image"
                   className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:left-4"
                 >
@@ -293,7 +305,7 @@ export function LeaseMediaGallery({ photos, floorPlan, alt }: LeaseMediaGalleryP
                 </button>
                 <button
                   type="button"
-                  onClick={() => stepLightbox(1)}
+                  onClick={() => lightboxSwiper.current?.slideNext()}
                   aria-label="Next image"
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:right-4"
                 >

@@ -46,12 +46,22 @@ export function Footer() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Contact</p>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>hello@centralpointrealty.com.au</li>
+            <li>
+              <a href="tel:0283845393" className="hover:text-brand">
+                02 8384 5393
+              </a>
+            </li>
+            <li>info@centralpointrealty.com.au</li>
+            <li>
+              405, 10 Help St
+              <br />
+              Chatswood NSW 2067
+            </li>
           </ul>
         </div>
       </div>
       <div className="border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} Central Point Realty. All rights reserved.
+        © {new Date().getFullYear()} Central Point Realty Services Pty Ltd. All rights reserved.
       </div>
     </footer>
   )

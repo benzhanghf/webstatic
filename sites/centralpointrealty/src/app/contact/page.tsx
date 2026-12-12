@@ -18,8 +18,24 @@ export default function ContactPage() {
         <div>
           <dl className="space-y-4 text-sm">
             <div>
+              <dt className="font-semibold text-brand">Phone</dt>
+              <dd className="mt-1 text-slate-600">
+                <a href="tel:0283845393" className="hover:text-brand">
+                  02 8384 5393
+                </a>
+              </dd>
+            </div>
+            <div>
               <dt className="font-semibold text-brand">Email</dt>
-              <dd className="mt-1 text-slate-600">hello@centralpointrealty.com.au</dd>
+              <dd className="mt-1 text-slate-600">info@centralpointrealty.com.au</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-brand">Office</dt>
+              <dd className="mt-1 text-slate-600">
+                405, 10 Help St
+                <br />
+                Chatswood NSW 2067
+              </dd>
             </div>
             <div>
               <dt className="font-semibold text-brand">Opening hours</dt>
