@@ -69,7 +69,5 @@ npm run build -- --site <name>          # site you touched
 | Command | Purpose |
 |---|---|
 | `npm run dev -- --site <name>` | local dev server |
-| `npm run preview -- --site <name>` | build + deploy to password-protected preview |
-| `npm run promote -- --site <name> [--dry-run]` | copy approved preview → public |
-| `npm run auth:set -- --site <name>` | set/rotate the preview basic-auth password |
+| `npm run deploy -- --site <name>` | build + deploy straight to production (public) |
 | `npm run site:deploy -- --site <name>` | deploy/update a site's AWS infrastructure |

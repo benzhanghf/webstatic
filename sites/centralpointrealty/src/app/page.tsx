@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { LeaseCardSlider } from './components/lease-card-slider'
+import { SaleCardSlider } from './components/sale-card-slider'
 import { RESIDENTIAL_LEASES } from './lease/listings'
+import { RESIDENTIAL_SALES } from './sell/listings'
 
 const SERVICES = [
   {
@@ -66,6 +68,35 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Featured sale listings — hidden entirely until the first listing is added. */}
+      {RESIDENTIAL_SALES.length > 0 && (
+        <section className="mx-auto max-w-5xl px-4 py-16">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-brand sm:text-3xl">Latest homes for sale</h2>
+              <p className="mt-2 text-slate-600">
+                Swipe through our newest listings, or view the full list.
+              </p>
+            </div>
+            <Link
+              href="/sell/residential-for-sale"
+              className="hidden shrink-0 rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-slate-50 sm:block"
+            >
+              View all
+            </Link>
+          </div>
+          <div className="mt-8">
+            <SaleCardSlider sales={RESIDENTIAL_SALES.slice(0, 3)} />
+          </div>
+          <Link
+            href="/sell/residential-for-sale"
+            className="mt-4 inline-block text-sm font-semibold text-brand hover:underline sm:hidden"
+          >
+            View all homes →
+          </Link>
+        </section>
+      )}
 
       {/* Featured lease listings — hidden entirely until the first listing is added. */}
       {RESIDENTIAL_LEASES.length > 0 && (

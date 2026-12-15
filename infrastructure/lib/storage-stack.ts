@@ -9,7 +9,7 @@ export interface StorageStackProps extends StackProps {
 }
 
 /**
- * The single bucket hosting every site: sites/<name>/preview and sites/<name>/public prefixes.
+ * The single bucket hosting every site: a sites/<name>/public prefix per site.
  *
  * OAC access is granted HERE with an account-wide wildcard instead of per distribution —
  * the per-distribution statements the OAC origin would write (one per site stack) contain

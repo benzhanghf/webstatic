@@ -6,7 +6,7 @@ import * as route53 from 'aws-cdk-lib/aws-route53'
 import * as targets from 'aws-cdk-lib/aws-route53-targets'
 import * as s3 from 'aws-cdk-lib/aws-s3'
 import { Construct } from 'constructs'
-import { basicAuthSource, INDEX_REWRITE_SOURCE } from './function-sources'
+import { INDEX_REWRITE_SOURCE } from './function-sources'
 
 export interface SiteConfig {
   name: string
@@ -23,8 +23,6 @@ export interface SiteStackProps extends StackProps {
   bucketName: string
   /** Region the shared bucket lives in (e.g. ap-southeast-2) — drives its origin endpoint. */
   bucketRegion: string
-  /** sha256 hex digest of the "user:password" string, from SSM (see bin/app.ts). */
-  authHash: string
 }
 
 const PRICE_CLASSES: Record<string, cloudfront.PriceClass> = {
@@ -34,12 +32,15 @@ const PRICE_CLASSES: Record<string, cloudfront.PriceClass> = {
 }
 
 /**
- * One site = one ACM cert + public/preview CloudFront distributions + Route53 alias records.
+ * One site = one ACM cert + public CloudFront distribution + Route53 alias records.
  *
  * This stack lives in us-east-1 (ACM certificates for CloudFront are only valid there).
  * The resources it creates are GLOBAL — distributions and CloudFront Functions have no
  * regional footprint — so nothing about the site actually "runs" in the US. The S3 origin
  * lives in the storage region (Sydney), so cache misses fetch from same-region S3.
+ *
+ * There is no preview environment — clients preview via `npm run dev` locally, and deploys
+ * go straight to public.
  */
 export class SiteStack extends Stack {
   constructor(scope: Construct, id: string, props: SiteStackProps) {
@@ -57,10 +58,7 @@ export class SiteStack extends Stack {
     // First deploy waits for issuance — 5-30 minutes is normal.
     const cert = new acm.Certificate(this, 'Certificate', {
       domainName: site.domain,
-      subjectAlternativeNames: [
-        ...(site.includeWww ? [`www.${site.domain}`] : []),
-        `preview.${site.domain}`,
-      ],
+      subjectAlternativeNames: site.includeWww ? [`www.${site.domain}`] : [],
       validation: acm.CertificateValidation.fromDns(zone),
     })
 
@@ -74,35 +72,17 @@ export class SiteStack extends Stack {
       bucketRegionalDomainName: `${props.bucketName}.s3.${props.bucketRegion}.amazonaws.com`,
     })
 
-    // --- Origins: one shared bucket, per-site prefixes ----------------------------
     // CloudFront applies the origin path AFTER viewer-request functions run, so those
     // functions only ever see site-root URIs.
     const publicOrigin = origins.S3BucketOrigin.withOriginAccessControl(bucket, {
       originPath: `sites/${site.name}/public`,
     })
-    const previewOrigin = origins.S3BucketOrigin.withOriginAccessControl(bucket, {
-      originPath: `sites/${site.name}/preview`,
-    })
 
-    // --- Per-site CloudFront Functions (runtime 1.0 — see function-sources.ts) ----
+    // --- Per-site CloudFront Function (runtime 1.0 — see function-sources.ts) -----
     const indexRewrite = new cloudfront.Function(this, 'IndexRewrite', {
       comment: `webstatic: index.html rewrite for ${site.name}`,
       runtime: cloudfront.FunctionRuntime.JS_1_0,
       code: cloudfront.FunctionCode.fromInline(INDEX_REWRITE_SOURCE),
-    })
-    const basicAuth = new cloudfront.Function(this, 'BasicAuth', {
-      comment: `webstatic: basic auth gate for ${site.name} preview`,
-      runtime: cloudfront.FunctionRuntime.JS_1_0,
-      code: cloudfront.FunctionCode.fromInline(basicAuthSource(props.authHash)),
-    })
-
-    // --- Preview-only response headers: keep client previews out of search engines.
-    // A policy (not a function) so it also applies to 404 responses and costs nothing.
-    const previewHeaders = new cloudfront.ResponseHeadersPolicy(this, 'PreviewHeaders', {
-      comment: `webstatic: noindex headers for ${site.name} preview`,
-      customHeadersBehavior: {
-        customHeaders: [{ header: 'x-robots-tag', value: 'noindex, nofollow', override: true }],
-      },
     })
 
     // A missing key on an OAC-protected S3 origin returns 403 (not 404) — map both
@@ -122,23 +102,7 @@ export class SiteStack extends Stack {
       },
     ]
 
-    const defaultBehavior = (
-      origin: cloudfront.IOrigin,
-      viewerFunctions: cloudfront.IFunction[],
-      responseHeadersPolicy?: cloudfront.IResponseHeadersPolicy,
-    ): cloudfront.BehaviorOptions => ({
-      origin,
-      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
-      compress: true,
-      functionAssociations: viewerFunctions.map((fn) => ({
-        function: fn,
-        eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
-      })),
-      ...(responseHeadersPolicy ? { responseHeadersPolicy } : {}),
-    })
-
-    const commonDistProps = {
+    const publicDistribution = new cloudfront.Distribution(this, 'PublicDistribution', {
       certificate: cert,
       sslSupportMethod: cloudfront.SSLMethod.SNI,
       minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
@@ -147,21 +111,17 @@ export class SiteStack extends Stack {
       errorResponses,
       enableIpv6: true,
       // defaultRootObject is intentionally NOT set — the rewrite function owns '/'.
-    }
-
-    const publicDistribution = new cloudfront.Distribution(this, 'PublicDistribution', {
-      ...commonDistProps,
       comment: `${appName} ${site.name} public`,
       domainNames: site.includeWww ? [site.domain, `www.${site.domain}`] : [site.domain],
-      defaultBehavior: defaultBehavior(publicOrigin, [indexRewrite]),
-    })
-
-    const previewDistribution = new cloudfront.Distribution(this, 'PreviewDistribution', {
-      ...commonDistProps,
-      comment: `${appName} ${site.name} preview`,
-      domainNames: [`preview.${site.domain}`],
-      // basicAuth runs before indexRewrite; both are viewer-request.
-      defaultBehavior: defaultBehavior(previewOrigin, [basicAuth, indexRewrite], previewHeaders),
+      defaultBehavior: {
+        origin: publicOrigin,
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+        compress: true,
+        functionAssociations: [
+          { function: indexRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+        ],
+      },
     })
 
     // --- Alias (A + AAAA) records in the existing zone ----------------------------
@@ -183,12 +143,9 @@ export class SiteStack extends Stack {
     }
     aliasPair('PublicApex', undefined, publicDistribution)
     if (site.includeWww) aliasPair('PublicWww', 'www', publicDistribution)
-    aliasPair('Preview', 'preview', previewDistribution)
 
     // --- Outputs consumed by the deploy scripts ------------------------------------
     new CfnOutput(this, 'PublicDistributionId', { value: publicDistribution.distributionId })
-    new CfnOutput(this, 'PreviewDistributionId', { value: previewDistribution.distributionId })
     new CfnOutput(this, 'PublicUrl', { value: `https://${site.domain}` })
-    new CfnOutput(this, 'PreviewUrl', { value: `https://preview.${site.domain}` })
   }
 }

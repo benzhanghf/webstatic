@@ -179,30 +179,17 @@ export function runGit(args: string[], opts: { allowFailure?: boolean } = {}): s
   return (res.stdout ?? '').trim()
 }
 
-/** S3 URI for a site's environment prefix. Built with templates — never path.join (backslashes). */
-export function sitePrefix(root: RootConfig, site: SiteConfig, env: 'preview' | 'public'): string {
-  return `s3://${root.bucketName}/sites/${site.name}/${env}/`
+/** S3 URI for a site's public prefix. Built with templates — never path.join (backslashes). */
+export function sitePrefix(root: RootConfig, site: SiteConfig): string {
+  return `s3://${root.bucketName}/sites/${site.name}/public/`
 }
 
 export function siteOutDir(site: SiteConfig): string {
   return join(repoDir('sites', site.name), 'out')
 }
 
-export function authHashParam(root: RootConfig, site: SiteConfig): string {
-  return `/${root.appName}/${site.name}/basic-auth-hash`
-}
-
-export interface DistributionIds {
-  publicDistributionId: string
-  previewDistributionId: string
-}
-
-/**
- * Resolves the two distribution IDs for a site: from the CDK outputs file when present
- * (local `site:deploy` runs), otherwise by looking the distributions up by their comment
- * tag (CI runners never run cdk deploy, so they have no outputs file).
- */
-export function readDistributionIds(root: RootConfig, site: SiteConfig): DistributionIds {
+/** The site's public CloudFront distribution ID. */
+export function readDistributionId(root: RootConfig, site: SiteConfig): string {
   const outputsPath = repoDir('infrastructure', 'cdk-outputs.json')
   if (existsSync(outputsPath)) {
     const outputs = JSON.parse(readFileSync(outputsPath, 'utf8')) as Record<
@@ -210,16 +197,13 @@ export function readDistributionIds(root: RootConfig, site: SiteConfig): Distrib
       Record<string, string>
     >
     const stack = outputs[`${root.appName}-${site.name}`]
-    if (stack?.PreviewDistributionId && stack?.PublicDistributionId) {
-      return {
-        publicDistributionId: stack.PublicDistributionId,
-        previewDistributionId: stack.PreviewDistributionId,
-      }
+    if (stack?.PublicDistributionId) {
+      return stack.PublicDistributionId
     }
   }
 
   console.log(
-    'Looking up CloudFront distribution IDs (infrastructure/cdk-outputs.json not found) ...',
+    'Looking up the CloudFront distribution ID (infrastructure/cdk-outputs.json not found) ...',
   )
   const json =
     runAws(['cloudfront', 'list-distributions', '--output', 'json'], { capture: true }) || '{}'
@@ -228,14 +212,13 @@ export function readDistributionIds(root: RootConfig, site: SiteConfig): Distrib
     Comment?: string
   }>
   const publicDist = items.find((d) => d.Comment === `${root.appName} ${site.name} public`)
-  const previewDist = items.find((d) => d.Comment === `${root.appName} ${site.name} preview`)
-  if (!publicDist || !previewDist) {
+  if (!publicDist) {
     fail(
-      `Could not find the CloudFront distributions for "${site.name}". ` +
+      `Could not find the CloudFront distribution for "${site.name}". ` +
         `Deploy the infrastructure first: npm run site:deploy -- --site ${site.name}`,
     )
   }
-  return { publicDistributionId: publicDist.Id, previewDistributionId: previewDist.Id }
+  return publicDist.Id
 }
 
 /**

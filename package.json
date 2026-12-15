@@ -12,9 +12,7 @@
   "scripts": {
     "dev": "tsx scripts/dev.ts",
     "build": "tsx scripts/build-site.ts",
-    "preview": "tsx scripts/deploy-preview.ts",
-    "promote": "tsx scripts/promote.ts",
-    "auth:set": "tsx scripts/set-basic-auth.ts",
+    "deploy": "tsx scripts/deploy.ts",
     "site:deploy": "tsx scripts/deploy-site-infra.ts",
     "sites:changed": "tsx scripts/changed-sites.ts",
     "infra:bootstrap": "npm run bootstrap -w infrastructure",

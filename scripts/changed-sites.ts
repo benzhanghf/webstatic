@@ -1,7 +1,7 @@
 import { fail, loadRoot, loadSites, parseFlags, runGit } from './common'
 
 /**
- * Prints `matrix=["site-a","site-b"]` for the GitHub Actions preview workflow:
+ * Prints `matrix=["site-a","site-b"]` for the GitHub Actions deploy workflow:
  * only sites whose files changed vs the base ref get deployed.
  * Changes to infrastructure/, config/, scripts/, workflows or root manifests redeploy ALL sites.
  */

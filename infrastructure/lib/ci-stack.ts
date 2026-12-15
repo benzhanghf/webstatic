@@ -11,7 +11,7 @@ export interface CiStackProps extends StackProps {
 
 /**
  * GitHub Actions OIDC federation: workflows assume this role with no stored AWS keys.
- * Trust is pinned to pushes on preview/* branches and workflow_dispatches on main.
+ * Trust is pinned to pushes on the main branch.
  */
 export class CiStack extends Stack {
   constructor(scope: Construct, id: string, props: CiStackProps) {
@@ -32,12 +32,11 @@ export class CiStack extends Stack {
 
     const role = new iam.Role(this, 'GithubDeployRole', {
       roleName: `${props.appName}-github-deploy`,
-      description: 'Deploy role for webstatic GitHub Actions (preview deploys + promotions)',
+      description: 'Deploy role for webstatic GitHub Actions (production deploys)',
       assumedBy: new iam.OpenIdConnectPrincipal(provider).withConditions({
         StringEquals: { 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com' },
         StringLike: {
           'token.actions.githubusercontent.com:sub': [
-            `repo:${props.githubRepo}:ref:refs/heads/preview/*`,
             `repo:${props.githubRepo}:ref:refs/heads/main`,
           ],
         },
@@ -45,8 +44,7 @@ export class CiStack extends Stack {
       maxSessionDuration: Duration.hours(2),
     })
 
-    // Path A: direct CLI operations (s3 sync, invalidations, distribution lookups,
-    // and SSM reads when the CDK app is synthesized from CI).
+    // Path A: direct CLI operations (s3 sync, invalidations, distribution lookups).
     role.addToPolicy(
       new iam.PolicyStatement({
         actions: ['s3:ListBucket', 's3:GetObject', 's3:PutObject', 's3:DeleteObject'],
@@ -62,12 +60,6 @@ export class CiStack extends Stack {
           'cloudfront:ListDistributions',
         ],
         resources: ['*'],
-      }),
-    )
-    role.addToPolicy(
-      new iam.PolicyStatement({
-        actions: ['ssm:GetParameter', 'ssm:GetParameters'],
-        resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter/${props.appName}/*`],
       }),
     )
     // Path B: CDK resource creation flows through the bootstrap deployment roles.

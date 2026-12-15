@@ -22,6 +22,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/sell/residential-for-sale" className="text-slate-600 hover:text-brand">
+                Residential for sale
+              </Link>
+            </li>
+            <li>
               <Link href="/sell/sales-appraisal" className="text-slate-600 hover:text-brand">
                 Sales appraisal
               </Link>

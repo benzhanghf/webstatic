@@ -20,8 +20,11 @@ interface NavItem {
 const NAV: NavItem[] = [
   {
     label: 'Sell',
-    href: '/sell/sales-appraisal',
-    children: [{ label: 'Sales appraisal', href: '/sell/sales-appraisal' }],
+    href: '/sell/residential-for-sale',
+    children: [
+      { label: 'Residential for sale', href: '/sell/residential-for-sale' },
+      { label: 'Sales appraisal', href: '/sell/sales-appraisal' },
+    ],
   },
   {
     label: 'Lease',
