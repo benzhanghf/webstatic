@@ -260,21 +260,10 @@ export const RESIDENTIAL_SALES: SaleListing[] = [
     state: 'NSW',
     postcode: '2017',
     propertyType: 'unit',
-    // Full price span across all apartment options and terrace homes ("From $730,000"
-    // to "$3,210,000" in the project's own options table).
-    price: { mode: 'range', min: 730000, max: 3210000 },
-    // Per-config from–to prices, verbatim from the project's options table.
-    options: [
-      { label: '1 bedroom', min: 730000, max: 735000 },
-      { label: '1 bedroom + MPR (No parking)', min: 800000, max: 960000 },
-      { label: '1 bedroom + MPR', min: 930000, max: 1130000 },
-      { label: '2 bedroom', min: 1055000, max: 1460000 },
-      { label: '2 bedroom + MPR', min: 1360000, max: 1585000 },
-      { label: '3 bedroom (1 parking)', min: 1565000, max: 1725000 },
-      { label: '3 bedroom', min: 1750000, max: 2110000 },
-      { label: '4 bedroom', min: 2660000, max: 3210000 },
-      { label: 'Townhouse', min: 2850000, max: 3200000 },
-    ],
+    // No prices published — the figures previously taken from the project's options
+    // table proved inaccurate, so the listing advertises contact-agent only until
+    // verified prices are available.
+    price: { mode: 'contact' },
     features: [
       'Rooftop 20m pool, spa, gym and sauna',
       'BBQ pavilions and landscaped gardens',
@@ -289,7 +278,7 @@ export const RESIDENTIAL_SALES: SaleListing[] = [
       'Onsite building management',
     ],
     description:
-      'Off-the-plan release at Zetland Square — a new Meriton neighbourhood uniting luxury apartments and 28 terrace homes beside Gunyama Park, with a striking 25-storey tower showcasing panoramic views over the Sydney CBD, the Eastern Suburbs, nearby golf courses, Botany Bay and the Blue Mountains.\n\nOversized 1, 1+MPR, 2, 2+MPR, 3 and 4-bedroom residences feature double-glazed floor-to-ceiling glass, Caesarstone benchtops, premium FRANKE appliances and reverse cycle air conditioning, with direct lift access to secure underground parking and separate lock-up storage.\n\nDevelopment features include a rooftop wellness retreat with a 20m outdoor pool, spa, gym and sauna, BBQ pavilions, onsite childcare and building management, EV charging provisions, and direct access to Zetland Square Retail with a full-line supermarket and parkside cafes. Apartment options start from $730,000, with completion due in late 2028.',
+      'Off-the-plan release at Zetland Square — a new Meriton neighbourhood uniting luxury apartments and 28 terrace homes beside Gunyama Park, with a striking 25-storey tower showcasing panoramic views over the Sydney CBD, the Eastern Suburbs, nearby golf courses, Botany Bay and the Blue Mountains.\n\nOversized 1, 1+MPR, 2, 2+MPR, 3 and 4-bedroom residences feature double-glazed floor-to-ceiling glass, Caesarstone benchtops, premium FRANKE appliances and reverse cycle air conditioning, with direct lift access to secure underground parking and separate lock-up storage.\n\nDevelopment features include a rooftop wellness retreat with a 20m outdoor pool, spa, gym and sauna, BBQ pavilions, onsite childcare and building management, EV charging provisions, and direct access to Zetland Square Retail with a full-line supermarket and parkside cafes. Completion is due in late 2028.',
     imageDir: '/sales/905-south-dowling-street-zetland',
     // Single holding image for now.
     images: ['zetland-square.png'],
@@ -305,17 +294,9 @@ export const RESIDENTIAL_SALES: SaleListing[] = [
     state: 'NSW',
     postcode: '2138',
     propertyType: 'unit',
-    // Overall price span across the options table (the unpriced '1 bedroom' row is
-    // all under offer, so the span runs from the 1+MPR row to the 4-bedroom row).
-    price: { mode: 'range', min: 915000, max: 3808000 },
-    options: [
-      { label: '1 bedroom', note: 'All under offer' },
-      { label: '1 bedroom + MPR', min: 915000, max: 943000 },
-      { label: '2 bedroom', min: 1005000, max: 1983000 },
-      { label: '2 bedroom + MPR', min: 1156000, max: 2296000 },
-      { label: '3 bedroom', min: 1436000, max: 2665000 },
-      { label: '4 bedroom', min: 3038000, max: 3808000 },
-    ],
+    // No prices published — same reason as Zetland Square above: contact-agent only
+    // until verified prices are available.
+    price: { mode: 'contact' },
     features: [
       'Outdoor heated pool, spa, sauna and gym',
       'Rooftop dining and BBQ pavilions',
