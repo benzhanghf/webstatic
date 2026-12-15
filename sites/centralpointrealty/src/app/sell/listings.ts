@@ -336,4 +336,44 @@ export const RESIDENTIAL_SALES: SaleListing[] = [
     status: 'available',
     externalUrl: 'https://www.meriton.com.au/residential-buy/baia/',
   },
+  {
+    id: '405-27-park-street-sydney',
+    unit: '405',
+    street: '27 Park Street',
+    suburb: 'Sydney',
+    state: 'NSW',
+    postcode: '2000',
+    propertyType: 'unit',
+    bedrooms: 2,
+    bathrooms: 1,
+    // The listing shows no car space ("—") — one can be purchased separately.
+    carSpaces: 0,
+    // "Price Guide $880,000 to $950,000" (without car space) — any offers welcome.
+    price: { mode: 'range', min: 880000, max: 950000, qualifier: 'Price guide' },
+    features: [
+      'Built-in wardrobes',
+      'Dishwasher',
+      'Rooftop garden and swimming pool (level 45)',
+      'Secure building with lift access',
+      'Dual-aspect views of Hyde Park and St Mary’s Cathedral',
+      'Freshly painted and partially renovated',
+    ],
+    description:
+      'Level 40 spacious two-bedroom apartment for sale in the iconic Park Regis building at 27 Park Street. The price guide without car space is $880,000 to $950,000 — the car space can be purchased separately, and any offers are welcome.\n\nThis extraordinary two-bedroom, one-bathroom apartment on the 40th floor offers breathtaking St Mary’s Cathedral views stretching from Darling Harbour to the Heads, with stunning vistas of Hyde Park from the lounge. Bright and dual-aspect with a highly sought-after floor plan, it is completely freshly painted and partially renovated, with a well-appointed separate kitchen with ample cabinetry, a combined living/dining area with an easy-to-maintain layout, a master bedroom with extra-big size and a generously sized second bedroom.\n\nNestled in the heart of Sydney’s CBD, the residence is steps from Hyde Park, the historic Town Hall and the bustling Queen Victoria Building (QVB), with a quick walk to Woolworths. The secure Park Regis building has lift access and a stunning communal rooftop on the 45th level featuring a lush garden and an impressive swimming pool.\n\nPrivate inspection is welcomed — contact agent Chris on 0412 931 823 to book a time.',
+    imageDir: '/sales/405-27-park-street-sydney',
+    // 8 photos + floor plan — drop them in as 01.webp...08.webp + floorplan.webp.
+    images: [
+      '01.webp',
+      '02.webp',
+      '03.webp',
+      '04.webp',
+      '05.webp',
+      '06.webp',
+      '07.webp',
+      '08.webp',
+    ],
+    floorPlan: 'floorplan.webp',
+    status: 'available',
+    externalUrl: 'https://www.domain.com.au/405-27-park-street-sydney-nsw-2000-2020532038',
+  },
 ]

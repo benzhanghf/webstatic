@@ -54,6 +54,9 @@ below, so don't hand-format.
   `'use client'`.
 - Styling: Tailwind v4 utilities + design tokens in each site's `globals.css` `@theme`
   block. Re-skin a client site via tokens first, custom CSS second.
+- **No `.gitkeep` in listing image folders** (`public/leases/<id>/`, `public/sales/<id>/`) —
+  listing images are committed as source. Never scaffold those folders with placeholder
+  files; create a folder only when its images are being added.
 
 ## Verify before committing
 
